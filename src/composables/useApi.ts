@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import type { ApiError, ApiResponse } from '../types/api'
+import type { ApiError } from '../types/api'
 import { fetchApi } from '../services/apiClient'
 import type { ApiRequestParams } from '../types/api'
 
@@ -26,13 +26,15 @@ export function useApi<TResponse>() {
   const error = ref<ApiError | null>(null)
   const isLoading = ref(false)
 
-  const isSuccess = computed(() => !isLoading.value && data.value !== null && error.value === null)
   const isError = computed(() => !isLoading.value && error.value !== null)
 
   /**
    * APIリクエストを実行
    */
-  const execute = async (url: string, params?: ApiRequestParams): Promise<void> => {
+  const execute = async (
+    url: string,
+    params?: ApiRequestParams
+  ): Promise<void> => {
     isLoading.value = true
     error.value = null
     data.value = null
@@ -56,39 +58,38 @@ export function useApi<TResponse>() {
     isLoading.value = false
   }
 
-  const response = computed<ApiResponse<TResponse>>(() => ({
-    data: data.value,
-    error: error.value,
-    isLoading: isLoading.value,
-    isSuccess: isSuccess.value,
-    isError: isError.value,
-  }))
-
   return {
     data,
     error,
     isLoading,
-    isSuccess,
     isError,
     execute,
     reset,
-    response,
   }
 }
 
 /**
- * 自動実行されるAPIリクエストを管理するComposable
+ * 自動実行されるAPIリクエストを管理するComposable（型安全版）
  *
- * @template TResponse APIレスポンスの型
+ * @template TEndpoint エンドポイント型定義
  *
  * @example
  * ```typescript
- * const { data, error, isLoading } = useApiFetch<Post[]>(
- *   'https://jsonplaceholder.typicode.com/posts'
- * )
+ * // 型安全な呼び出し
+ * const { data, error, isLoading } = useApiFetch<
+ *   ApiEndpoint['https://jsonplaceholder.typicode.com']['/posts']
+ * >('https://jsonplaceholder.typicode.com/posts')
+ *
+ * // メソッドを含む場合
+ * const { data } = useApiFetch<
+ *   ApiEndpoint['https://jsonplaceholder.typicode.com']['/posts/:id']['GET']
+ * >('https://jsonplaceholder.typicode.com/posts/1')
+ *
+ * // data の型は自動的に推論される
  * ```
  */
-export function useApiFetch<TResponse>(url: string, params?: ApiRequestParams) {
+export function useApiFetch<TEndpoint>(url: string, params?: ApiRequestParams) {
+  type TResponse = TEndpoint extends { response: infer R } ? R : TEndpoint
   const api = useApi<TResponse>()
 
   // 初回実行

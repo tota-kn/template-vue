@@ -23,7 +23,6 @@ export interface ApiResponse<T> {
   data: T | null
   error: ApiError | null
   isLoading: boolean
-  isSuccess: boolean
   isError: boolean
 }
 
@@ -41,31 +40,25 @@ export interface ApiRequestParams {
  * APIエンドポイント定義の例
  * プロジェクト固有のAPIエンドポイントを定義する際の参考用
  */
-export interface ExampleApiEndpoint {
-  // JSONPlaceholderの例
-  '/posts': {
-    request: {
-      method: 'GET'
-      queryParams?: {
-        userId?: number
+export interface ApiEndpoint {
+  'https://jsonplaceholder.typicode.com': {
+    '/posts/:id': {
+      GET: {
+        request: {
+          queryParams?: {
+            hoge: number
+          }
+          pathParams: {
+            id: number
+          }
+        }
+        response: {
+          userId: number
+          id: number
+          title: string
+          body: string
+        }
       }
-    }
-    response: Array<{
-      userId: number
-      id: number
-      title: string
-      body: string
-    }>
-  }
-  '/posts/:id': {
-    request: {
-      method: 'GET'
-    }
-    response: {
-      userId: number
-      id: number
-      title: string
-      body: string
     }
   }
 }

@@ -10,7 +10,7 @@ interface Post {
 }
 
 const apiUrl = ref('https://jsonplaceholder.typicode.com/posts/1')
-const { data, error, isLoading, isSuccess, isError, execute } = useApi<Post>()
+const { data, error, isLoading, isError, execute } = useApi<Post>()
 
 const handleFetch = async () => {
   await execute(apiUrl.value)
@@ -25,7 +25,10 @@ const handleFetch = async () => {
       <!-- 入力フォーム -->
       <div class="space-y-4">
         <div>
-          <label for="api-url" class="block text-sm font-medium text-gray-700 mb-2">
+          <label
+            for="api-url"
+            class="block text-sm font-medium text-gray-700 mb-2"
+          >
             API URL
           </label>
           <input
@@ -88,7 +91,9 @@ const handleFetch = async () => {
             ステータスコード: {{ error.status }}
           </div>
           <details v-if="error.details" class="mt-3">
-            <summary class="text-sm text-red-600 cursor-pointer hover:text-red-800">
+            <summary
+              class="text-sm text-red-600 cursor-pointer hover:text-red-800"
+            >
               詳細を表示
             </summary>
             <pre
@@ -100,9 +105,17 @@ const handleFetch = async () => {
     </div>
 
     <!-- 成功状態 - JSONデータ表示 -->
-    <div v-if="isSuccess && data" class="bg-green-50 border border-green-200 rounded-lg p-6">
+    <div
+      v-if="!isError && data"
+      class="bg-green-50 border border-green-200 rounded-lg p-6"
+    >
       <div class="flex items-center space-x-2 mb-4">
-        <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          class="h-6 w-6 text-green-600"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -114,7 +127,9 @@ const handleFetch = async () => {
       </div>
 
       <div class="bg-white rounded border border-green-300 p-4 overflow-x-auto">
-        <pre class="text-sm text-gray-800"><code>{{ JSON.stringify(data, null, 2) }}</code></pre>
+        <pre
+          class="text-sm text-gray-800"
+        ><code>{{ JSON.stringify(data, null, 2) }}</code></pre>
       </div>
     </div>
 
