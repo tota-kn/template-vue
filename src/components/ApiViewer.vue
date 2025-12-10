@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useApi } from '../composables/useApi'
-
-interface Post {
-  userId: number
-  id: number
-  title: string
-  body: string
-}
+import { usePostId } from '../composables/useApi'
 
 const apiUrl = ref('https://jsonplaceholder.typicode.com/posts/1')
-const { data, error, isLoading, isError, execute } = useApi<Post>()
+const { data, error, isLoading, isError, execute } = usePostId()
 
 const handleFetch = async () => {
   await execute(apiUrl.value)

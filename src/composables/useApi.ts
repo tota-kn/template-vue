@@ -1,12 +1,12 @@
 import { ref, computed } from 'vue'
-import type { ApiError } from '../types/api'
+import type { ApiEndpoint, ApiError } from '../types/api'
 import { fetchApi } from '../services/apiClient'
 import type { ApiRequestParams } from '../types/api'
 
 /**
  * APIリクエストを管理するComposable
  *
- * @template TResponse APIレスポンスの型
+ * @template R APIレスポンスの型
  *
  * @example
  * ```typescript
@@ -21,8 +21,8 @@ import type { ApiRequestParams } from '../types/api'
  * await execute('https://jsonplaceholder.typicode.com/posts')
  * ```
  */
-export function useApi<TResponse>() {
-  const data = ref<TResponse | null>(null)
+export function useApi<R, P extends ApiRequestParams>() {
+  const data = ref<R | null>(null)
   const error = ref<ApiError | null>(null)
   const isLoading = ref(false)
 
@@ -31,16 +31,13 @@ export function useApi<TResponse>() {
   /**
    * APIリクエストを実行
    */
-  const execute = async (
-    url: string,
-    params?: ApiRequestParams
-  ): Promise<void> => {
+  const execute = async (url: string, params?: P): Promise<void> => {
     isLoading.value = true
     error.value = null
     data.value = null
 
     try {
-      const response = await fetchApi<TResponse>(url, params)
+      const response = await fetchApi<R>(url, params)
       data.value = response
     } catch (err) {
       error.value = err as ApiError
@@ -68,32 +65,9 @@ export function useApi<TResponse>() {
   }
 }
 
-/**
- * 自動実行されるAPIリクエストを管理するComposable（型安全版）
- *
- * @template TEndpoint エンドポイント型定義
- *
- * @example
- * ```typescript
- * // 型安全な呼び出し
- * const { data, error, isLoading } = useApiFetch<
- *   ApiEndpoint['https://jsonplaceholder.typicode.com']['/posts']
- * >('https://jsonplaceholder.typicode.com/posts')
- *
- * // メソッドを含む場合
- * const { data } = useApiFetch<
- *   ApiEndpoint['https://jsonplaceholder.typicode.com']['/posts/:id']['GET']
- * >('https://jsonplaceholder.typicode.com/posts/1')
- *
- * // data の型は自動的に推論される
- * ```
- */
-export function useApiFetch<TEndpoint>(url: string, params?: ApiRequestParams) {
-  type TResponse = TEndpoint extends { response: infer R } ? R : TEndpoint
-  const api = useApi<TResponse>()
-
-  // 初回実行
-  api.execute(url, params)
-
-  return api
+export function usePostId() {
+  return useApi<
+    ApiEndpoint['https://jsonplaceholder.typicode.com']['/posts/:id']['GET']['response'],
+    ApiEndpoint['https://jsonplaceholder.typicode.com']['/posts/:id']['GET']['request']
+  >()
 }

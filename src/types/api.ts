@@ -34,6 +34,7 @@ export interface ApiRequestParams {
   headers?: Record<string, string>
   body?: unknown
   queryParams?: Record<string, string | number | boolean>
+  pathParams?: Record<string, string | number>
 }
 
 /**
